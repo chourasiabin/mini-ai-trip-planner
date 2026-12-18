@@ -47,3 +47,69 @@ def generate(prompt: str, max_tokens: int = 512) -> str | None:
     response = client.converse(**kwargs)
     parts = response["output"]["message"]["content"]
     return "".join(part.get("text", "") for part in parts).strip() or None
+
+
+def _gemini(prompt: str) -> str | None:
+    import httpx
+
+    url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
+           f"{settings.gemini_model}:generateContent")
+    response = httpx.post(
+        url,
+        headers={"x-goog-api-key": settings.gemini_api_key},
+        json={"contents": [{"parts": [{"text": prompt}]}]},
+        timeout=30.0,
+    )
+    response.raise_for_status()
+    parts = response.json()["candidates"][0]["content"]["parts"]
+    return "".join(part.get("text", "") for part in parts).strip() or None
+
+
+def _groq(prompt: str) -> str | None:
+    import httpx
+
+    response = httpx.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers={"Authorization": f"Bearer {settings.groq_api_key}"},
+        json={"model": settings.groq_model,
+              "messages": [{"role": "user", "content": prompt}],
+              "temperature": 0.2},
+        timeout=30.0,
+    )
+    response.raise_for_status()
+    return response.json()["choices"][0]["message"]["content"].strip() or None
+
+
+def generate_general(question: str) -> str | None:
+    """Answer a general-knowledge question with a configured LLM.
+
+    Used only when the travel documents cannot answer (see app/qa.py), and
+    the caller labels the answer as general knowledge, never as cited.
+    Returns None when no provider is configured or every provider fails,
+    so the caller can fall back to an honest refusal. Provider errors are
+    swallowed deliberately: a flaky general-knowledge call must not break
+    the cited travel Q&A path.
+    """
+    guard = check_input(question)
+    if not guard.allowed:
+        return "I can't help with that request."
+    prompt = (
+        "Answer the question concisely and accurately. If you are not sure, "
+        "say so instead of guessing. Do not invent citations.\n\n"
+        f"Question: {guard.text}"
+    )
+    providers = []
+    if settings.gemini_api_key:
+        providers.append(_gemini)
+    if settings.groq_api_key:
+        providers.append(_groq)
+    for provider in providers:
+        try:
+            text = provider(prompt)
+        except Exception:  # noqa: BLE001 - fall through to next provider/refusal
+            text = None
+        if text:
+            return text
+    if bedrock_available():
+        return generate(prompt)
+    return None

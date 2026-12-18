@@ -190,6 +190,14 @@ def approval_node(state: TripState) -> TripState:
                 "nothing was booked; prices are mock data.)"}
     if "cheaper" in text and "hotel" in text:
         current = HotelOption.model_validate(state["hotel"])
+        request = _request(state)
+        alternatives = tools.search_hotels(
+            request.destination, request.start_date, request.end_date,
+            max_nightly_usd=current.nightly_usd - 1)
+        if not alternatives:
+            return {"status": "planning",
+                    "message": f"{current.name} is already the cheapest mock "
+                               "hotel for this trip, so I kept it."}
         return {"hotel": {}, "itinerary": {}, "status": "planning",
                 "exclude_hotel_id": current.id,
                 "hotel_max_nightly_usd": max(current.nightly_usd - 1, 1),

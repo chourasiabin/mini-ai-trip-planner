@@ -51,6 +51,14 @@ class Settings:
     reliability_on: bool = _bool("RELIABILITY_ON", True)
     supplier_base_url: str = os.getenv("SUPPLIER_BASE_URL", "")
 
+    # Optional general-knowledge LLM (disabled when blank). Travel/policy
+    # questions always answer from the docs with citations; only questions
+    # the docs cannot answer fall back to this model, clearly labelled.
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    groq_api_key: str = os.getenv("GROQ_API_KEY", "")
+    groq_model: str = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+
     # Optional cloud integrations (disabled when blank)
     aws_region: str = os.getenv("AWS_REGION", "")
     bedrock_model_id: str = os.getenv("BEDROCK_MODEL_ID", "")
@@ -59,6 +67,11 @@ class Settings:
     pinecone_index_name: str = os.getenv("PINECONE_INDEX_NAME", "trip-planner-practice")
     langsmith_tracing: bool = _bool("LANGSMITH_TRACING", False)
     langsmith_api_key: str = os.getenv("LANGSMITH_API_KEY", "")
+
+    @property
+    def general_llm_configured(self) -> bool:
+        return bool(self.gemini_api_key or self.groq_api_key
+                    or self.bedrock_configured)
 
     @property
     def bedrock_configured(self) -> bool:

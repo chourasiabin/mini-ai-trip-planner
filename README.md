@@ -11,9 +11,18 @@ and eval gates in CI.
 > system or metrics.
 
 It runs **fully offline with no API keys**: local dense embeddings + BM25,
-deterministic routing/parsing, extractive cited answers. Amazon Bedrock,
-Pinecone, RAGAS, and LangSmith are optional integrations, disabled unless
-configured in `.env` (see `.env.example`).
+deterministic routing/parsing, extractive cited answers, and trip planning
+for **any destination** (the mock catalog deterministically generates
+fictional hotels/activities/flights for the stated city; Lisbon keeps its
+hand-written catalog). Amazon Bedrock, Pinecone, RAGAS, and LangSmith are
+optional integrations, disabled unless configured in `.env`
+(see `.env.example`).
+
+Questions have two modes: travel/policy questions answer **only from the
+docs, with citations**; questions the docs cannot answer fall back to a
+configured general-knowledge LLM (`GEMINI_API_KEY` or `GROQ_API_KEY`, free
+tiers work), clearly labelled and uncited. With no key configured, those
+questions get an honest refusal instead of a guess.
 
 ## Quick start (Windows, PowerShell, VS Code)
 
@@ -43,8 +52,14 @@ python -m scripts.run_chat
 # One request (you will be asked to approve or change the itinerary)
 python -m scripts.run_chat --request "4 days in Lisbon from JFK, May 10 to May 14 2027, 2 people, under $3,000, we love food and walking"
 
+# Any destination (mock hotels/activities are generated for the city)
+python -m scripts.run_chat --request "4 days in Chicago from DFW, Dec 26 2026 to Jan 3 2027, 1 person, under $2,000"
+
 # Policy Q&A with citations
 python -m scripts.run_chat --ask "Does Tagus View charge a resort fee?"
+
+# General question (needs GEMINI_API_KEY or GROQ_API_KEY in .env)
+python -m scripts.run_chat --ask "Who wrote Pride and Prejudice?"
 
 # Evals
 python -m evals.eval_retrieval --verbose
@@ -173,6 +188,8 @@ circuit breaker), QA citations/refusal/guardrails, tools and mock API.
 
 Copy `.env.example` to `.env` (never commit `.env`) and set what you need:
 
+- **Gemini / Groq** (general questions): `GEMINI_API_KEY` or `GROQ_API_KEY`
+  in `.env`; no extra packages needed.
 - **Bedrock**: `AWS_REGION` + `BEDROCK_MODEL_ID` (+ optional
   `BEDROCK_GUARDRAIL_ID`); `pip install boto3`. Answers then use the model
   with the same sources/citation instruction; routing and money math stay
@@ -191,7 +208,11 @@ Copy `.env.example` to `.env` (never commit `.env`) and set what you need:
 - **Retry 503s, not 400s**; only read-only tool calls are retried.
 - **Deadline budget protects p95**; retries stop when the budget is spent.
 - **Missing dates trigger a question**, not invented dates.
-- **Answers cite chunk IDs or refuse**; guardrails run before any model call.
+- **Travel answers cite chunk IDs or refuse**; general questions use a
+  labelled LLM fallback, never fake citations. Guardrails run before any
+  model call.
+- **Stated destinations are honoured**; missing destination/dates trigger a
+  question, never a silently substituted trip.
 - **Offline-first**: every core behavior is testable in CI with no secrets;
   cloud pieces are adapters behind the same interfaces.
 

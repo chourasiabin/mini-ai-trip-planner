@@ -78,7 +78,11 @@ def run_interactive() -> int:
             continue
         if text.lower().startswith("ask:"):
             answer = answer_question(text[4:].strip())
-            print(f"\n{answer.text}\n")
+            print(f"\n{answer.text}")
+            if answer.mode == "refusal":
+                print("(Tip: add GEMINI_API_KEY or GROQ_API_KEY to .env to "
+                      "enable general-knowledge answers.)")
+            print()
             continue
         run_request(text)
         print()
@@ -95,6 +99,9 @@ def main() -> int:
     if args.ask:
         answer = answer_question(args.ask)
         print(answer.text)
+        if answer.mode == "refusal":
+            print("(Tip: add GEMINI_API_KEY or GROQ_API_KEY to .env to "
+                  "enable general-knowledge answers.)")
         return 0
     if args.request:
         return run_request(args.request)

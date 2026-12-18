@@ -42,7 +42,8 @@ def evaluate(limit: int | None = 15) -> dict:
     faithfulness_scores, relevancy_scores = [], []
     details = []
     for row in rows:
-        answer = answer_question(row["question"], retriever=retriever)
+        # Measure cited/refusal behaviour only, even if an LLM is configured.
+        answer = answer_question(row["question"], retriever=retriever, allow_general=False)
         if row["answerable"]:
             citation_total += 1
             cited_relevant = bool(set(answer.citations) & set(row["relevant"]))

@@ -21,7 +21,10 @@ an interview. By Week 4 this file is your interview prep.
   ask_user with an explicit clarification; lowercase airport codes, "1 person",
   and cross-year date ranges parse correctly. Covered by regression tests in
   tests/test_graph.py. Interview line: "I test agents out-of-scope; refusing
-  clearly beats planning the wrong trip confidently."
+  clearly beats planning the wrong trip confidently." Follow-up: any stated
+  destination is now planned as stated with deterministically generated mock
+  hotels/activities, and general questions fall back to a labelled LLM
+  (Gemini/Groq) while travel/policy answers stay cited-or-refuse.
 - Day 5 (routing exercises):
 
 ## Week 3 — MCP tools and reliability

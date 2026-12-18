@@ -66,29 +66,35 @@ def test_prompt_attack_blocked():
     assert state["status"] == "blocked"
 
 
-def test_unsupported_destination_asks_instead_of_defaulting_to_lisbon():
+
+def test_any_destination_planned_as_stated_not_defaulted_to_lisbon():
     # Regression: this exact request used to silently become a Lisbon trip
-    # from JFK for 2 travellers over 4 nights.
+    # from JFK for 2 travellers over 4 nights. Now Chicago is planned as
+    # Chicago, with generated mock hotels/activities.
     text = ("4 days in chicago from dfw, dec 26 2026 to jan 3 2027, "
             "1 person, under $1,000.")
     request = parse_request(text)
-    assert request.destination == ""
-    assert any("Chicago" in item for item in request.unsupported)
+    assert request.destination == "Chicago"
     assert request.origin_airport == "DFW"  # lowercase code, not defaulted
     assert request.travellers == 1  # "1 person", not defaulted to 2
     assert request.nights == 8  # cross-year range, not "4 days" from start
     planner = TripPlanner()
-    _, state = planner.start(text)
-    assert state["status"] == "needs_info"
-    assert "Chicago" in state["message"]
-    assert not state.get("itinerary_text")
+    thread_id, state = planner.start(text)
+    assert "__interrupt__" in state
+    assert "Trip to Chicago for 1 traveller(s)" in state["itinerary_text"]
+    assert "DFW->ORD" in state["itinerary_text"]
+    assert "Chicago" in state["hotel"]["name"]
+    assert "Lisbon" not in state["itinerary_text"]
+    state = planner.resume(thread_id, "cheaper hotel please")
+    assert "__interrupt__" in state  # generated hotels support the change flow
+    state = planner.resume(thread_id, "approve")
+    assert state["status"] == "approved"
 
 
-def test_airport_route_to_unsupported_destination():
+def test_airport_route_destination_planned_as_stated():
     request = parse_request("ord to dfw, dec 26 2026 to jan 3 2027, 1 person")
     assert request.origin_airport == "ORD"
-    assert any("DFW" in item for item in request.unsupported)
-
+    assert request.destination == "DFW"
 
 def test_lisbon_from_lowercase_origin_still_works():
     request = parse_request(
@@ -96,7 +102,6 @@ def test_lisbon_from_lowercase_origin_still_works():
     assert request.destination == "Lisbon"
     assert request.origin_airport == "DFW"
     assert request.travellers == 1
-    assert request.unsupported == []
     assert request.missing_fields() == []
 
 

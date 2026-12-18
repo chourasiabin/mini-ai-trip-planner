@@ -1,9 +1,11 @@
-"""Policy Q&A: answer ONLY from retrieved sources, with citations.
+"""Q&A with two clearly separated modes.
 
-If retrieval confidence is low, the answer is a refusal rather than a guess.
-Answers are extractive by default (offline, deterministic); when Bedrock is
-configured the same sources are handed to the model with the same
-"answer only from the sources" instruction.
+Travel/policy questions answer ONLY from retrieved sources, with citations;
+if retrieval confidence is low they are never guessed at. Questions the
+documents cannot answer fall back to a configured general-knowledge LLM
+(Gemini/Groq/Bedrock, see app/llm.py), labelled as general knowledge with
+no citations. With no LLM configured, the fallback is an honest refusal.
+Evals pass allow_general=False to measure the cited/refusal behaviour alone.
 """
 from __future__ import annotations
 
@@ -25,6 +27,7 @@ class Answer:
     citations: list[str]
     refused: bool
     blocked: bool = False
+    mode: str = "docs"  # docs (cited) | general (LLM) | refusal | blocked
 
 
 def _coverage(question: str, texts: list[str]) -> float:
@@ -35,17 +38,28 @@ def _coverage(question: str, texts: list[str]) -> float:
     return len(terms & source_terms) / len(terms)
 
 
+def _general_or_refusal(question: str, allow_general: bool) -> Answer:
+    if allow_general:
+        general = llm.generate_general(question)
+        if general:
+            return Answer(
+                text=general + "\n\n(General knowledge via LLM — not from "
+                               "the practice travel documents.)",
+                citations=[], refused=False, mode="general")
+    return Answer(text=REFUSAL, citations=[], refused=True, mode="refusal")
+
+
 def answer_question(question: str, retriever: HybridRetriever | None = None,
-                    top_k: int = 3) -> Answer:
+                    top_k: int = 3, allow_general: bool = True) -> Answer:
     guard = check_input(question)
     if not guard.allowed:
         return Answer(text="I can't help with that request.", citations=[],
-                      refused=True, blocked=True)
+                      refused=True, blocked=True, mode="blocked")
     retriever = retriever or HybridRetriever.from_docs()
     results = retriever.search(guard.text, top_k=top_k, mode="hybrid+rerank")
     texts = [r.chunk.text for r in results]
     if not results or _coverage(guard.text, texts) < MIN_COVERAGE:
-        return Answer(text=REFUSAL, citations=[], refused=True)
+        return _general_or_refusal(guard.text, allow_general)
 
     citations = [r.chunk.id for r in results]
     sources_block = "\n".join(f"[{r.chunk.id}] {r.chunk.text}" for r in results)
@@ -73,7 +87,7 @@ def answer_question(question: str, retriever: HybridRetriever | None = None,
     scored_sentences.sort(reverse=True)
     picked = scored_sentences[:2]
     if not picked:
-        return Answer(text=REFUSAL, citations=[], refused=True)
+        return _general_or_refusal(guard.text, allow_general)
     text = " ".join(f"{sentence} [{chunk_id}]" for _, sentence, chunk_id in picked)
     used = sorted({chunk_id for _, _, chunk_id in picked})
     return Answer(text=text, citations=used, refused=False)

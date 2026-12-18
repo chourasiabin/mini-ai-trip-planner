@@ -3,10 +3,11 @@
 Handles requests like: "4 days in Lisbon from JFK, May 10 to May 14 2027,
 2 people, under $3,000, we love food and walking".
 
-No silent defaults for things the user actually stated: an unsupported
-destination (this practice catalog only covers Lisbon) is reported in
-``TripRequest.unsupported`` so the planner asks instead of quietly planning
-a different trip. Missing dates/destination are likewise reported back.
+No silent defaults for things the user actually stated: any stated
+destination is planned as stated (the mock catalog generates fictional
+hotels/activities for it), lowercase airport codes and cross-year dates
+parse correctly, and missing dates/destination are reported back so the
+planner asks instead of inventing them.
 """
 from __future__ import annotations
 
@@ -20,11 +21,11 @@ MONTHS = {name: i + 1 for i, name in enumerate(
      "august", "september", "october", "november", "december"])}
 MONTHS.update({name[:3]: num for name, num in list(MONTHS.items())})
 INTEREST_WORDS = ["food", "walking", "museums", "nightlife", "beach", "history", "family"]
-SUPPORTED_DESTINATION = "Lisbon"
-# Cities the parser recognises by name so it can refuse them explicitly
-# instead of substituting Lisbon. Anything else after "in"/"to" is caught
-# by the generic pattern in _unsupported_destination().
-KNOWN_UNSUPPORTED = [
+DEFAULT_DESTINATION = ""  # no default: ask when unstated
+# Multi-word / common destinations recognised by name. Anything else after
+# "in"/"to" is caught by the generic pattern in _stated_destination().
+KNOWN_DESTINATIONS = [
+    "lisbon",
     "new york", "san francisco", "los angeles", "las vegas", "new orleans",
     "chicago", "dallas", "houston", "denver", "seattle", "miami", "boston",
     "atlanta", "austin", "phoenix", "portland", "nashville", "orlando",
@@ -81,35 +82,31 @@ def _parse_dates(text: str) -> tuple[date | None, date | None]:
     return start, start + timedelta(days=length)
 
 
-def _unsupported_destination(lowered: str) -> str | None:
-    """Return the stated destination if it isn't Lisbon, else None."""
-    for city in KNOWN_UNSUPPORTED:
+def _stated_destination(lowered: str) -> str:
+    """Return the destination the user stated, or "" if none was stated."""
+    for city in KNOWN_DESTINATIONS:
         if re.search(rf"\b{re.escape(city)}\b", lowered):
             return city.title()
-    # Airport-code route: "ord to dfw" (LIS is Lisbon and handled earlier).
+    if re.search(r"\blis\b", lowered):
+        return "Lisbon"
+    # Airport-code route: "ord to dfw".
     route = re.search(r"\b[a-z]{3}\s+to\s+([a-z]{3})\b", lowered)
-    if route and route.group(1) != "lis":
+    if route:
         return route.group(1).upper()
     # Generic "in <place>" / "to <place>", skipping verbs like "to fly".
-    for match in re.finditer(r"\b(?:in|to|visit|visiting)\s+([a-z][a-z']*)", lowered):
-        place = match.group(1)
-        if place in _NOT_A_PLACE or place in MONTHS:
+    for match in re.finditer(
+            r"\b(?:in|to|visit|visiting)\s+([a-z][a-z' -]*?)"
+            r"(?=\s+(?:from|for|with|under|on|in|what|please)\b|,|\d|$)", lowered):
+        place = match.group(1).strip()
+        if not place or place.split()[0] in _NOT_A_PLACE or place in MONTHS:
             continue
-        return place.title()
-    return None
+        return place.upper() if len(place) == 3 else place.title()
+    return ""
 
 
 def parse_request(text: str) -> TripRequest:
     lowered = text.lower()
-    unsupported: list[str] = []
-    if "lisbon" in lowered or re.search(r"\blis\b", lowered):
-        destination = SUPPORTED_DESTINATION
-    else:
-        stated = _unsupported_destination(lowered)
-        destination = ""
-        if stated:
-            unsupported.append(
-                f"destination '{stated}' (this practice planner only covers Lisbon)")
+    destination = _stated_destination(lowered)
     origin_match = re.search(r"from\s+([a-z]{3})\b", lowered)
     if not origin_match:
         route = re.search(r"\b([a-z]{3})\s+to\s+[a-z]{3}\b", lowered)
@@ -126,6 +123,5 @@ def parse_request(text: str) -> TripRequest:
         travellers=int(people_match.group(1)) if people_match else 2,
         budget_usd=float(budget_match.group(1).replace(",", "")) if budget_match else None,
         interests=[w for w in INTEREST_WORDS if w in lowered],
-        unsupported=unsupported,
         raw_text=text,
     )

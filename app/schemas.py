@@ -13,13 +13,17 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class TripRequest(BaseModel):
-    destination: str = "Lisbon"
+    destination: str = ""
     origin_airport: str = "JFK"
     start_date: date | None = None
     end_date: date | None = None
     travellers: int = Field(default=2, ge=1, le=12)
     budget_usd: float | None = Field(default=None, gt=0)
     interests: list[str] = Field(default_factory=list)
+    # Things the user stated that this practice planner cannot do (e.g. a
+    # destination other than Lisbon). Non-empty means: clarify, never
+    # silently substitute a default and plan a different trip.
+    unsupported: list[str] = Field(default_factory=list)
     raw_text: str = ""
 
     @property

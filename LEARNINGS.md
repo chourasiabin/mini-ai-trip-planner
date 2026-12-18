@@ -14,7 +14,14 @@ an interview. By Week 4 this file is your interview prep.
 - Day 1 (state and graph):
 - Day 2 (offline graph test):
 - Day 3 (run it for real):
-- Day 4 (human in the loop):
+- Day 4 (human in the loop): Probed the chat out-of-scope ("4 days in chicago
+  from dfw, dec 26 2026 to jan 3 2027, 1 person") and it silently substituted
+  defaults: Lisbon, JFK, 2 travellers, 4 nights. Classic agent failure mode —
+  silent defaulting. Fix: stated-but-unsupported destinations now route to
+  ask_user with an explicit clarification; lowercase airport codes, "1 person",
+  and cross-year date ranges parse correctly. Covered by regression tests in
+  tests/test_graph.py. Interview line: "I test agents out-of-scope; refusing
+  clearly beats planning the wrong trip confidently."
 - Day 5 (routing exercises):
 
 ## Week 3 — MCP tools and reliability

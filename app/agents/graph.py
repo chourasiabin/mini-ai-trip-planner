@@ -63,6 +63,8 @@ def rule_based_next(state: TripState) -> tuple[str, str]:
     """Return (next_node, reason). Pure function: easy to test and compare
     against LLM routing."""
     request = _request(state)
+    if request.unsupported:
+        return "ask_user", f"unsupported {', '.join(request.unsupported)}"
     if request.missing_fields():
         return "ask_user", f"missing {', '.join(request.missing_fields())}"
     if not state.get("destination"):
@@ -97,11 +99,17 @@ def _route(state: TripState) -> str:
 
 def ask_user_node(state: TripState) -> TripState:
     request = _request(state)
+    example = ("For example: '4 days in Lisbon from JFK, May 10 to May 14 2027, "
+               "2 people, under $3,000, we love food'.")
+    if request.unsupported:
+        return {"status": "needs_info",
+                "message": f"I can't plan that as stated: unsupported "
+                           f"{', '.join(request.unsupported)}. I won't quietly "
+                           f"substitute a different trip. {example}"}
     missing = ", ".join(request.missing_fields())
     return {"status": "needs_info",
             "message": f"I need a bit more information: please provide {missing}. "
-                       "For example: '4 days in Lisbon from JFK, May 10 to May 14 2027, "
-                       "2 people, under $3,000, we love food'."}
+                       f"{example}"}
 
 
 def destination_agent(state: TripState) -> TripState:

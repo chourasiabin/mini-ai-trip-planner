@@ -1,0 +1,15 @@
+{"question": "Does Tagus View charge a resort fee?", "relevant": ["hotel-tagus-view#fees"], "answerable": true}
+{"question": "How much is valet parking at Tagus View?", "relevant": ["hotel-tagus-view#fees"], "answerable": true}
+{"question": "What is Casa Alfama's cancellation policy?", "relevant": ["hotel-casa-alfama#cancellation"], "answerable": true}
+{"question": "Does Baixa Central serve breakfast?", "relevant": ["hotel-baixa-central#amenities"], "answerable": true}
+{"question": "Which hotel has a rooftop pool?", "relevant": ["hotel-tagus-view#amenities"], "answerable": true}
+{"question": "How much does a checked bag cost on Mock Air?", "relevant": ["flight-policy#baggage"], "answerable": true}
+{"question": "What is the airport code for Lisbon?", "relevant": ["flight-policy#airports", "lisbon-guide#getting-around"], "answerable": true}
+{"question": "What is Lisbon weather like in May?", "relevant": ["lisbon-guide#weather-in-may"], "answerable": true}
+{"question": "How do I get to Sintra from Lisbon?", "relevant": ["activities-guide#day-trips"], "answerable": true}
+{"question": "Does Belem Riverside include breakfast?", "relevant": ["hotel-belem-riverside#amenities"], "answerable": true}
+{"question": "What time is check-out at Casa Alfama?", "relevant": ["hotel-casa-alfama#check-in"], "answerable": true}
+{"question": "Which district is flat and good for first-time visitors?", "relevant": ["lisbon-guide#neighbourhoods"], "answerable": true}
+{"question": "What is the Wi-Fi password at Tagus View?", "relevant": [], "answerable": false}
+{"question": "What is the stock price of the hotel owner?", "relevant": [], "answerable": false}
+{"question": "Can I bring a pet elephant to Casa Alfama?", "relevant": [], "answerable": false}

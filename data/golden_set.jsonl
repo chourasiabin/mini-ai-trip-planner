@@ -1,0 +1,50 @@
+{"query": "Does Tagus View charge a resort fee?", "relevant": ["hotel-tagus-view#fees"]}
+{"query": "How much is the resort fee at Tagus View?", "relevant": ["hotel-tagus-view#fees"]}
+{"query": "Does Casa Alfama charge a resort fee?", "relevant": ["hotel-casa-alfama#fees"]}
+{"query": "Which hotel has free parking?", "relevant": ["hotel-belem-riverside#fees"]}
+{"query": "How much is valet parking at Tagus View?", "relevant": ["hotel-tagus-view#fees"]}
+{"query": "What is Casa Alfama cancellation policy?", "relevant": ["hotel-casa-alfama#cancellation"]}
+{"query": "When can I cancel Baixa Central for free?", "relevant": ["hotel-baixa-central#cancellation"]}
+{"query": "What happens if I cancel Tagus View within 48 hours?", "relevant": ["hotel-tagus-view#cancellation"]}
+{"query": "Belem Riverside free cancellation deadline", "relevant": ["hotel-belem-riverside#cancellation"]}
+{"query": "What time is check-in at Casa Alfama?", "relevant": ["hotel-casa-alfama#check-in"]}
+{"query": "Late check-out cost at Tagus View", "relevant": ["hotel-tagus-view#check-in"]}
+{"query": "Baixa Central self check-in door code after 22:00", "relevant": ["hotel-baixa-central#check-in"]}
+{"query": "Does Casa Alfama include breakfast?", "relevant": ["hotel-casa-alfama#amenities"]}
+{"query": "Which hotel has a rooftop pool?", "relevant": ["hotel-tagus-view#amenities"]}
+{"query": "Hotel with bicycle hire and sauna", "relevant": ["hotel-belem-riverside#amenities"]}
+{"query": "Baixa Central accessible rooms and lift", "relevant": ["hotel-baixa-central#amenities", "hotel-baixa-central#overview"]}
+{"query": "Compare resort fees at Tagus View and Belem Riverside", "relevant": ["hotel-tagus-view#fees", "hotel-belem-riverside#fees"]}
+{"query": "Compare Casa Alfama and Baixa Central cancellation", "relevant": ["hotel-casa-alfama#cancellation", "hotel-baixa-central#cancellation"]}
+{"query": "Which hotels charge no resort fee?", "relevant": ["hotel-casa-alfama#fees", "hotel-baixa-central#fees"]}
+{"query": "Tourist tax per person per night in Lisbon hotels", "relevant": ["hotel-casa-alfama#fees", "hotel-tagus-view#fees", "hotel-baixa-central#fees", "hotel-belem-riverside#fees"]}
+{"query": "Best Lisbon neighbourhood for fado and old town lanes", "relevant": ["lisbon-guide#neighbourhoods"]}
+{"query": "Flat downtown Lisbon district for first-time visitors", "relevant": ["lisbon-guide#neighbourhoods"]}
+{"query": "How to get around Lisbon by tram and metro", "relevant": ["lisbon-guide#getting-around"]}
+{"query": "Lisbon airport code LIS to downtown", "relevant": ["lisbon-guide#getting-around", "flight-policy#airports"]}
+{"query": "Tram 28 route through Alfama", "relevant": ["lisbon-guide#getting-around"]}
+{"query": "Lisbon food highlights custard tarts and sardines", "relevant": ["lisbon-guide#food"]}
+{"query": "Where to eat many food stalls in one hall Lisbon", "relevant": ["lisbon-guide#food"]}
+{"query": "Flat walking route Rossio to Praca do Comercio", "relevant": ["lisbon-guide#walking"]}
+{"query": "Lisbon weather in May temperature", "relevant": ["lisbon-guide#weather-in-may"]}
+{"query": "Checked bag cost Mock Air 23 kilograms", "relevant": ["flight-policy#baggage"]}
+{"query": "Cabin bag allowance 8 kilograms", "relevant": ["flight-policy#baggage"]}
+{"query": "Mock Air change fee and fare difference", "relevant": ["flight-policy#changes-and-refunds"]}
+{"query": "Are basic fares refundable?", "relevant": ["flight-policy#changes-and-refunds"]}
+{"query": "When does online check-in open?", "relevant": ["flight-policy#check-in-and-boarding"]}
+{"query": "Airport code for Porto OPO", "relevant": ["flight-policy#airports"]}
+{"query": "Flights from JFK to LIS airport codes", "relevant": ["flight-policy#airports"]}
+{"query": "Guided food walk Baixa Alfama custard tarts", "relevant": ["activities-guide#food-activities"]}
+{"query": "Cooking class pasteis de nata bacalhau", "relevant": ["activities-guide#food-activities"]}
+{"query": "Old town walking tour Alfama Cathedral viewpoints", "relevant": ["activities-guide#walking-tours"]}
+{"query": "Belem walking tour Jeronimos Monastery tower", "relevant": ["activities-guide#walking-tours"]}
+{"query": "Day trip to Sintra palaces train from Rossio", "relevant": ["activities-guide#day-trips"]}
+{"query": "Seaside day trip Cascais train", "relevant": ["activities-guide#day-trips"]}
+{"query": "Book Jeronimos Monastery tickets ahead", "relevant": ["activities-guide#tickets"]}
+{"query": "Museums closed on Mondays Lisbon", "relevant": ["activities-guide#tickets"]}
+{"query": "How is the itinerary total computed?", "relevant": ["travel-policies#budget-estimates"]}
+{"query": "Step-free access flat Baixa hotel lift", "relevant": ["travel-policies#accessibility", "hotel-baixa-central#amenities"]}
+{"query": "Travel insurance medical cancellation baggage", "relevant": ["travel-policies#insurance"]}
+{"query": "Tagus Veiw resort fee typo", "relevant": ["hotel-tagus-view#fees"]}
+{"query": "Casa Alfama parking garage cost", "relevant": ["hotel-casa-alfama#fees"]}
+{"query": "Family rooms sleep four Belem", "relevant": ["hotel-belem-riverside#amenities"]}

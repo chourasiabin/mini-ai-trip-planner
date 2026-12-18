@@ -1,0 +1,22 @@
+services:
+  suppliers:
+    build: .
+    command: ["uvicorn", "app.suppliers.mock_api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      MOCK_ERROR_RATE: "${MOCK_ERROR_RATE:-0.1}"
+      MOCK_SLOW_RATE: "${MOCK_SLOW_RATE:-0.05}"
+
+  mcp:
+    build: .
+    command: ["python", "-m", "app.mcp_server.server"]
+    ports:
+      - "8001:8001"
+    environment:
+      MCP_PORT: "8001"
+      # Tools call the supplier container over HTTP inside the compose network.
+      SUPPLIER_BASE_URL: "http://suppliers:8000"
+      RELIABILITY_ON: "${RELIABILITY_ON:-true}"
+    depends_on:
+      - suppliers

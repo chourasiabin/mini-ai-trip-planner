@@ -1,0 +1,5 @@
+# Optional cloud integrations. The project runs fully offline without these.
+# boto3>=1.34          # Amazon Bedrock
+# pinecone>=5.0        # Pinecone hybrid index
+# ragas>=0.2           # RAGAS answer evaluation (also needs an LLM judge configured)
+# langsmith>=0.1       # LangSmith tracing
